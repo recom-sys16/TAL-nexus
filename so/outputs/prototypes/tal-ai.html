@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAL Nexus</title>
+</head>
+<body>
+<div id="app"></div>
+
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #090b10;
+    --panel: #111621;
+    --panel-2: #171e2b;
+    --panel-3: #1c2635;
+    --line: rgba(221, 231, 255, 0.13);
+    --text: #edf4ff;
+    --muted: #95a5bd;
+    --soft: #c7d4e8;
+    --cyan: #42d7ff;
+    --green: #62e6a9;
+    --amber: #ffce6a;
+    --red: #ff6b78;
+    --violet: #b58cff;
+    --shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 5%, rgba(66, 215, 255, 0.16), transparent 30%),
+      radial-gradient(circle at 78% 15%, rgba(98, 230, 169, 0.12), transparent 28%),
+      linear-gradient(140deg, #07080d 0%, #101520 48%, #080b11 100%);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0;
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    border-right: 1px solid var(--line);
+    background: rgba(9, 13, 20, 0.82);
+    backdrop-filter: blur(18px);
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(66, 215, 255, 0.45);
+    background: linear-gradient(145deg, rgba(66, 215, 255, 0.24), rgba(98, 230, 169, 0.12));
+    box-shadow: inset 0 0 24px rgba(66, 215, 255, 0.13);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.1;
+  }
+
+  .brand p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .nav {
+    display: grid;
+    gap: 8px;
+  }
+
+  .nav button,
+  .icon-btn,
+  .primary,
+  .secondary,
+  .danger,
+  .chip {
+    border: 1px solid var(--line);
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+    min-height: 42px;
+  }
+
+  .nav button {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+  }
+
+  .nav button.active {
+    border-color: rgba(66, 215, 255, 0.45);
+    background: rgba(66, 215, 255, 0.12);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 14px var(--green);
+  }
+
+  .consent-box {
+    margin-top: auto;
+    padding: 14px;
+    background: rgba(255, 206, 106, 0.08);
+    border: 1px solid rgba(255, 206, 106, 0.28);
+  }
+
+  .consent-box strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  .consent-box p {
+    margin: 0;
+    color: var(--soft);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .main {
+    min-width: 0;
+    padding: 24px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .topbar h2 {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 38px);
+    letter-spacing: 0;
+  }
+
+  .topbar p {
+    margin: 6px 0 0;
+    color: var(--muted);
+  }
+
+  .user-lock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .face-ring {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(66, 215, 255, 0.48);
+    background:
+      linear-gradient(90deg, rgba(66, 215, 255, 0.6) 2px, transparent 2px) 0 0 / 10px 10px,
+      rgba(66, 215, 255, 0.08);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+    gap: 18px;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    background: rgba(17, 22, 33, 0.83);
+    box-shadow: var(--shadow);
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-head h3 {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .panel-head span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .panel-body {
+    padding: 18px;
+  }
+
+  .assistant-core {
+    min-height: 420px;
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+
+  .orbital {
+    min-height: 310px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(rgba(66, 215, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(66, 215, 255, 0.08) 1px, transparent 1px);
+    background-size: 34px 34px;
+  }
+
+  .core {
+    width: min(250px, 68vw);
+    aspect-ratio: 1;
+    border: 1px solid rgba(66, 215, 255, 0.5);
+    display: grid;
+    place-items: center;
+    position: relative;
+    background: rgba(66, 215, 255, 0.06);
+    box-shadow: inset 0 0 55px rgba(66, 215, 255, 0.14), 0 0 90px rgba(66, 215, 255, 0.12);
+  }
+
+  .core::before,
+  .core::after {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(98, 230, 169, 0.32);
+    transform: rotate(45deg);
+  }
+
+  .core::after {
+    inset: 44px;
+    border-color: rgba(181, 140, 255, 0.4);
+    animation: spin 8s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(405deg);
+    }
+  }
+
+  .core-text {
+    z-index: 1;
+    text-align: center;
+  }
+
+  .core-text strong {
+    display: block;
+    font-size: 28px;
+  }
+
+  .core-text small {
+    color: var(--muted);
+  }
+
+  .command-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.16);
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    padding: 0 12px;
+    outline: none;
+  }
+
+  input:focus,
+  select:focus {
+    border-color: rgba(66, 215, 255, 0.62);
+  }
+
+  .primary {
+    background: linear-gradient(135deg, rgba(66, 215, 255, 0.86), rgba(98, 230, 169, 0.72));
+    color: #031017;
+    border: none;
+    font-weight: 800;
+    padding: 0 16px;
+  }
+
+  .secondary,
+  .danger,
+  .icon-btn {
+    padding: 0 12px;
+  }
+
+  .danger {
+    color: #ffdfe2;
+    border-color: rgba(255, 107, 120, 0.38);
+    background: rgba(255, 107, 120, 0.09);
+  }
+
+  .device-list,
+  .face-list,
+  .audit-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .device,
+  .face,
+  .audit {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .device-icon,
+  .face-avatar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: var(--panel-3);
+    border: 1px solid var(--line);
+  }
+
+  .device strong,
+  .face strong,
+  .audit strong {
+    display: block;
+    font-size: 14px;
+  }
+
+  .device span,
+  .face span,
+  .audit span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .toggle {
+    position: relative;
+    width: 54px;
+    height: 30px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.08);
+    padding: 0;
+  }
+
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 18px;
+    height: 18px;
+    background: var(--muted);
+    transition: 0.2s ease;
+  }
+
+  .toggle.on {
+    border-color: rgba(98, 230, 169, 0.55);
+    background: rgba(98, 230, 169, 0.14);
+  }
+
+  .toggle.on::after {
+    left: 29px;
+    background: var(--green);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .auth-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 22px;
+  }
+
+  .auth-card {
+    width: min(960px, 100%);
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    border: 1px solid var(--line);
+    background: rgba(17, 22, 33, 0.9);
+    box-shadow: var(--shadow);
+  }
+
+  .scanner {
+    min-height: 560px;
+    padding: 28px;
+    display: grid;
+    place-items: center;
+    background:
+      linear-gradient(rgba(66, 215, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(66, 215, 255, 0.08) 1px, transparent 1px),
+      rgba(0, 0, 0, 0.16);
+    background-size: 30px 30px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scan-frame {
+    width: min(340px, 80vw);
+    aspect-ratio: 3 / 4;
+    border: 2px solid rgba(66, 215, 255, 0.58);
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: rgba(66, 215, 255, 0.035);
+  }
+
+  .scan-frame::before,
+  .scan-frame::after {
+    content: "";
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border-color: var(--green);
+    border-style: solid;
+  }
+
+  .scan-frame::before {
+    top: 16px;
+    left: 16px;
+    border-width: 2px 0 0 2px;
+  }
+
+  .scan-frame::after {
+    right: 16px;
+    bottom: 16px;
+    border-width: 0 2px 2px 0;
+  }
+
+  .scan-line {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    height: 2px;
+    background: var(--cyan);
+    box-shadow: 0 0 20px var(--cyan);
+    animation: scan 2.4s ease-in-out infinite;
+  }
+
+  @keyframes scan {
+    0%, 100% {
+      top: 18%;
+    }
+    50% {
+      top: 82%;
+    }
+  }
+
+  .auth-side {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .auth-side h1 {
+    margin: 0;
+    font-size: 30px;
+  }
+
+  .auth-side p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .hint {
+    min-height: 24px;
+    color: var(--amber);
+    font-size: 13px;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .mode-panel {
+    display: none;
+  }
+
+  .mode-panel.active {
+    display: block;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    min-height: 34px;
+    padding: 0 10px;
+    color: var(--soft);
+  }
+
+  .lab-matrix {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .lab-cell {
+    padding: 14px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .lab-cell strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .lab-cell span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .neural-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 18px;
+  }
+
+  .neural-stage {
+    min-height: 430px;
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(rgba(66, 215, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(66, 215, 255, 0.07) 1px, transparent 1px),
+      rgba(0, 0, 0, 0.16);
+    background-size: 28px 28px;
+  }
+
+  .neural-svg {
+    width: 100%;
+    height: 430px;
+    display: block;
+  }
+
+  .synapse {
+    stroke: rgba(149, 165, 189, 0.28);
+    stroke-width: 1.4;
+  }
+
+  .synapse.hot {
+    stroke: var(--cyan);
+    stroke-width: 2.2;
+    stroke-dasharray: 8 10;
+    animation: pulse-path 1.4s linear infinite;
+    filter: drop-shadow(0 0 7px rgba(66, 215, 255, 0.8));
+  }
+
+  @keyframes pulse-path {
+    to {
+      stroke-dashoffset: -36;
+    }
+  }
+
+  .neuron {
+    fill: #101a27;
+    stroke: rgba(66, 215, 255, 0.5);
+    stroke-width: 2;
+  }
+
+  .neuron.hot {
+    fill: rgba(66, 215, 255, 0.2);
+    stroke: var(--green);
+    filter: drop-shadow(0 0 10px rgba(98, 230, 169, 0.65));
+  }
+
+  .layer-label {
+    fill: var(--soft);
+    font-size: 12px;
+  }
+
+  .metric-list,
+  .signal-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .metric-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metric {
+    min-height: 132px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025)),
+      rgba(255, 255, 255, 0.035);
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    display: grid;
+    align-content: space-between;
+  }
+
+  .metric::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tone), transparent);
+  }
+
+  .metric::after {
+    content: "";
+    position: absolute;
+    right: -36px;
+    top: -36px;
+    width: 108px;
+    height: 108px;
+    border: 1px solid color-mix(in srgb, var(--tone), transparent 46%);
+    border-radius: 50%;
+    opacity: 0.7;
+  }
+
+  .metric strong {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .metric strong span:first-child {
+    color: var(--soft);
+  }
+
+  .metric-value {
+    width: 58px;
+    height: 58px;
+    border: 1px solid color-mix(in srgb, var(--tone), transparent 34%);
+    background:
+      conic-gradient(var(--tone) calc(var(--value) * 1%), rgba(255, 255, 255, 0.08) 0),
+      rgba(255, 255, 255, 0.04);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    justify-self: end;
+    font-weight: 900;
+    font-size: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .metric-value::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    background: var(--panel);
+    border-radius: 50%;
+    z-index: -1;
+  }
+
+  .meter {
+    height: 7px;
+    background: rgba(255, 255, 255, 0.075);
+    overflow: hidden;
+    border-radius: 99px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .meter span {
+    display: block;
+    height: 100%;
+    width: var(--value);
+    background: linear-gradient(90deg, var(--cyan), var(--tone));
+    border-radius: inherit;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--tone), transparent 35%);
+  }
+
+  .metric-caption {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+    min-height: 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .signal {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+  }
+
+  .signal b {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(66, 215, 255, 0.36);
+    background: rgba(66, 215, 255, 0.08);
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  .signal strong {
+    display: block;
+    font-size: 13px;
+  }
+
+  .signal span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 940px) {
+    .shell,
+    .auth-card,
+    .grid,
+    .neural-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topbar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .scanner {
+      min-height: 390px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .main,
+    .auth-side,
+    .scanner {
+      padding: 16px;
+    }
+
+    .nav,
+    .split,
+    .lab-matrix,
+    .metric-list {
+      grid-template-columns: 1fr;
+    }
+
+    .command-bar {
+      grid-template-columns: 1fr;
+    }
+
+    .device,
+    .face,
+    .audit {
+      grid-template-columns: auto 1fr;
+    }
+
+    .device .toggle,
+    .face .danger,
+    .audit .chip {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+  }
+  /* ===== Clean · rounded · feel-good polish ===== */
+  :root {
+    --r-xs: 8px;
+    --r-sm: 12px;
+    --r-md: 16px;
+    --r-lg: 22px;
+    --r-xl: 30px;
+  }
+
+  .panel, .panel-head, .command-bar, .auth-card, .scan-frame, .core,
+  .metric, .signal, .chip, .lab-cell, .notice, .consent-box,
+  .device, .face, .audit, .device-icon, .face-avatar, .brand-mark,
+  .user-lock, .face-ring, dialog, .settings, .scanner, .orbital,
+  .neural-stage, .visual, .visual-core, .chat-panel, .info-panel,
+  .messages, .composer, .msg, .status, .login-card, .mark,
+  .toggle, .metric-value {
+    border-radius: var(--r-lg);
+  }
+
+  input, select, textarea,
+  .primary, .secondary, .danger, .icon-btn, .icon, button, .nav button {
+    border-radius: var(--r-sm);
+  }
+
+  .toggle { border-radius: 99px; }
+  .status-dot, .metric-value { border-radius: 50%; }
+
+  .panel { box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32); }
+  .auth-card, .login-card { box-shadow: 0 34px 110px rgba(0, 0, 0, 0.52); }
+
+  .panel, .panel-head, .command-bar, .scan-frame, .core, .metric, .signal,
+  .chip, .lab-cell, .notice, .consent-box, .device, .face, .audit,
+  .device-icon, .face-avatar, .brand-mark, .user-lock, .face-ring, dialog,
+  .settings, .scanner, .orbital, .neural-stage, .visual, .visual-core,
+  .chat-panel, .info-panel, .messages, .composer, .msg, .status, .login-card,
+  .mark, input, select, textarea, button, .primary, .secondary, .danger,
+  .icon-btn, .icon, .toggle, .nav button {
+    transition: background-color .2s ease, border-color .2s ease,
+                box-shadow .2s ease, color .2s ease, transform .15s ease, filter .2s ease;
+  }
+
+  button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  button:active { transform: translateY(0); filter: brightness(0.95); }
+  .primary:hover { box-shadow: 0 10px 26px rgba(72, 216, 255, 0.34); }
+
+  input:hover, select:hover, textarea:hover { border-color: rgba(72, 216, 255, 0.38); }
+  input:focus, select:focus, textarea:focus { border-color: rgba(72, 216, 255, 0.7); }
+
+  .device:hover, .face:hover, .audit:hover, .metric:hover, .signal:hover,
+  .lab-cell:hover, .chip:hover, .status:hover {
+    border-color: rgba(72, 216, 255, 0.42);
+    transform: translateY(-1px);
+  }
+
+  .nav button:hover { background: rgba(72, 216, 255, 0.08); }
+  ::selection { background: rgba(72, 216, 255, 0.28); color: #fff; }
+</style>
+
+<script>
+  const store = {
+    get faces() {
+      return JSON.parse(localStorage.getItem("tal.faces") || "[]");
+    },
+    set faces(value) {
+      localStorage.setItem("tal.faces", JSON.stringify(value));
+    },
+    get password() {
+      return localStorage.getItem("tal.password") || "guardian";
+    },
+    set password(value) {
+      localStorage.setItem("tal.password", value);
+    },
+    get audit() {
+      return JSON.parse(localStorage.getItem("tal.audit") || "[]");
+    },
+    set audit(value) {
+      localStorage.setItem("tal.audit", JSON.stringify(value.slice(0, 12)));
+    },
+    get devices() {
+      return JSON.parse(localStorage.getItem("tal.devices") || "null");
+    },
+    set devices(value) {
+      localStorage.setItem("tal.devices", JSON.stringify(value));
+    }
+  };
+
+  const defaultDevices = [
+    { id: "ac", name: "Bedroom AC", meta: "Authorized smart IR bridge", icon: "AC", on: true },
+    { id: "lights", name: "Studio Lights", meta: "Owned Matter device", icon: "LT", on: false },
+    { id: "router", name: "Home Router", meta: "Read-only health checks", icon: "RT", on: true },
+    { id: "lab", name: "Security Lab VM", meta: "Isolated defensive tests", icon: "VM", on: false }
+  ];
+
+  const savedDeviceStates = (store.devices || {}).state || {};
+  const devices = defaultDevices.map(device => ({
+    ...device,
+    on: savedDeviceStates[device.id] ?? device.on
+  }));
+
+  let active = "control";
+  let authed = false;
+  let neuralTick = 0;
+  let neuralLastCommand = "Awaiting approved command";
+
+  function logAudit(message) {
+    store.audit = [{ message, time: new Date().toLocaleString() }, ...store.audit];
+  }
+
+  function app() {
+    if (!authed) {
+      renderAuth();
+      return;
+    }
+
+    document.getElementById("app").innerHTML = `
+      <div class="shell">
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brand-mark">GA</div>
+            <div>
+              <h1>TAL Nexus</h1>
+              <p>Consent-first system control</p>
+            </div>
+          </div>
+          <nav class="nav">
+            ${navButton("control", "AI", "Control", true)}
+            ${navButton("neural", "NN", "Neural Core", false)}
+            ${navButton("faces", "ID", "Face IDs", false)}
+            ${navButton("password", "PW", "Password", false)}
+            ${navButton("lab", "SE", "Ethical Lab", false)}
+          </nav>
+          <div class="consent-box">
+            <strong>Permission boundary</strong>
+            <p>This assistant can only operate systems you own, enroll, and authorize. Stealth and detection bypass are disabled by design.</p>
+          </div>
+        </aside>
+        <main class="main">
+          <div class="topbar">
+            <div>
+              <h2>${titleFor(active)}</h2>
+              <p>${subtitleFor(active)}</p>
+            </div>
+            <div class="user-lock">
+              <div class="face-ring">ID</div>
+              <div>
+                <strong>Owner verified</strong><br>
+                <span style="color: var(--muted); font-size: 12px;">Password + enrolled Face ID layer</span>
+              </div>
+            </div>
+          </div>
+          <section id="control" class="mode-panel ${active === "control" ? "active" : ""}">${controlPanel()}</section>
+          <section id="neural" class="mode-panel ${active === "neural" ? "active" : ""}">${neuralPanel()}</section>
+          <section id="faces" class="mode-panel ${active === "faces" ? "active" : ""}">${facesPanel()}</section>
+          <section id="password" class="mode-panel ${active === "password" ? "active" : ""}">${passwordPanel()}</section>
+          <section id="lab" class="mode-panel ${active === "lab" ? "active" : ""}">${labPanel()}</section>
+        </main>
+      </div>
+    `;
+
+    wireApp();
+  }
+
+  function navButton(id, icon, label, hasStatus) {
+    return `<button data-nav="${id}" class="${active === id ? "active" : ""}"><span>${icon}</span><strong>${label}</strong>${hasStatus ? '<i class="status-dot"></i>' : '<span></span>'}</button>`;
+  }
+
+  function titleFor(id) {
+    return {
+      control: "Authorized Control",
+      neural: "Neural Core",
+      faces: "Face ID Vault",
+      password: "Password Gate",
+      lab: "Defensive Security Lab"
+    }[id];
+  }
+
+  function subtitleFor(id) {
+    return {
+      control: "Ask the assistant to operate approved devices and keep a visible audit trail.",
+      neural: "Watch commands move through intent, identity, permission, action, and audit layers.",
+      faces: "Enroll, label, and delete multiple local demo identities.",
+      password: "Update the local password used before the interface unlocks.",
+      lab: "Practice ethical checks in a contained environment with logging enabled."
+    }[id];
+  }
+
+  function controlPanel() {
+    return `
+      <div class="grid">
+        <div class="panel assistant-core">
+          <div class="orbital">
+            <div class="core">
+              <div class="core-text">
+                <strong>ONLINE</strong>
+                <small>Awaiting approved command</small>
+              </div>
+            </div>
+          </div>
+          <div class="command-bar">
+            <input id="commandInput" placeholder="Example: Set Bedroom AC to 22 degrees" />
+            <button class="primary" id="runCommand">Authorize</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Approved Systems</h3>
+              <span>Only enrolled devices appear here</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="device-list">
+              ${devices.map(device => `
+                <div class="device">
+                  <div class="device-icon">${device.icon}</div>
+                  <div><strong>${device.name}</strong><span>${device.meta}</span></div>
+                  <button class="toggle ${device.on ? "on" : ""}" data-device="${device.id}" aria-label="Toggle ${device.name}"></button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top: 18px;">
+        <div class="panel-head">
+          <div><h3>Audit Trail</h3><span>Recent actions remain visible</span></div>
+        </div>
+        <div class="panel-body audit-list">
+          ${auditMarkup()}
+        </div>
+      </div>
+    `;
+  }
+
+  function facesPanel() {
+    const faces = store.faces;
+    return `
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Enroll Face ID</h3><span>Demo profile stored locally in this browser</span></div></div>
+          <div class="panel-body">
+            <div class="scan-frame" style="margin: 0 auto 16px;"><div class="scan-line"></div><div class="core-text"><strong>ID</strong><small>Ready to enroll</small></div></div>
+            <div class="split">
+              <input id="faceName" placeholder="Face ID label" />
+              <button class="primary" id="addFace">Enroll</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Saved Face IDs</h3><span>${faces.length} enrolled</span></div></div>
+          <div class="panel-body face-list">
+            ${faces.length ? faces.map(face => `
+              <div class="face">
+                <div class="face-avatar">${face.name.slice(0, 2).toUpperCase()}</div>
+                <div><strong>${escapeHtml(face.name)}</strong><span>Added ${face.added}</span></div>
+                <button class="danger" data-delete-face="${face.id}">Delete</button>
+              </div>
+            `).join("") : `<div class="audit"><div class="device-icon">ID</div><div><strong>No Face IDs yet</strong><span>Add one with a label to test the flow.</span></div><span></span></div>`}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function neuralPanel() {
+    const nn = runNeuralModel(neuralLastCommand);
+    const confidence = nn.confidence;
+    const permission = nn.permission;
+    const risk = nn.risk;
+    return `
+      <div class="neural-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Live Neural Map</h3><span>Transparent routing for approved commands</span></div>
+            <button class="chip" id="stepNeural">Process signal</button>
+          </div>
+          <div class="neural-stage">
+            ${neuralSvg()}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Runtime Signals</h3><span>Current decision state</span></div></div>
+          <div class="panel-body">
+            <div class="metric-list">
+              ${metric("Intent confidence", confidence, `Local neural classifier: ${nn.intent}`, "var(--cyan)")}
+              ${metric("Owner verification", 100, "Password and enrolled identity layer passed", "var(--green)")}
+              ${metric("Permission match", permission, "Checks command against approved-device policy", "var(--violet)")}
+              ${metric("Risk level", risk, nn.risk > 40 ? "Elevated: requires extra review" : "Low risk for approved systems", "var(--amber)")}
+            </div>
+            <div class="signal-list" style="margin-top: 14px;">
+              <div class="signal"><b>IN</b><div><strong>${escapeHtml(neuralLastCommand)}</strong><span>Latest command entering the model</span></div></div>
+              <div class="signal"><b>NN</b><div><strong>${nn.layers.input.length} inputs -> ${nn.layers.hidden1.length} -> ${nn.layers.hidden2.length} -> ${nn.layers.output.length}</strong><span>Actual local feed-forward network running in this page</span></div></div>
+              <div class="signal"><b>ID</b><div><strong>Password + Face ID layer</strong><span>Owner check must pass first</span></div></div>
+              <div class="signal"><b>OK</b><div><strong>Allowlisted devices only</strong><span>No stealth, bypass, or unknown-system control</span></div></div>
+              <div class="signal"><b>LOG</b><div><strong>Every action is auditable</strong><span>Visible history is part of the design</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top: 18px;">
+        <div class="panel-head"><div><h3>Neural Event Stream</h3><span>What the AI thinks happened</span></div></div>
+        <div class="panel-body audit-list">
+          ${neuralEvents().map(item => `
+            <div class="audit">
+              <div class="device-icon">${item.code}</div>
+              <div><strong>${item.title}</strong><span>${item.meta}</span></div>
+              <span class="chip">${item.state}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function metric(label, value, caption, tone) {
+    const safe = Math.max(0, Math.min(100, value));
+    return `
+      <div class="metric" style="--value: ${safe}; --tone: ${tone};">
+        <strong><span>${label}</span><span>${safe}%</span></strong>
+        <div class="metric-value">${safe}</div>
+        <div class="meter" style="--value: ${safe}%;"><span></span></div>
+        <div class="metric-caption">${escapeHtml(caption)}</div>
+      </div>
+    `;
+  }
+
+  function runNeuralModel(command) {
+    const text = command.toLowerCase();
+    const vocab = ["ac", "air", "cool", "temperature", "light", "router", "scan", "unknown", "delete", "password", "face", "safe"];
+    const input = vocab.map(word => text.includes(word) ? 1 : 0);
+    input.push(Math.min(command.length / 120, 1));
+    input.push(neuralTick % 2);
+
+    const w1 = [
+      [0.8, 0.7, 0.7, 0.6, -0.2, 0.1, -0.4, -0.6, -0.7, 0.2, 0.1, 0.3, 0.2, 0.1],
+      [-0.2, -0.1, 0.2, 0.1, 0.9, 0.2, -0.3, -0.4, -0.2, 0.1, 0.0, 0.2, 0.1, 0.2],
+      [0.0, 0.1, -0.1, 0.0, 0.0, 0.8, 0.7, 0.5, -0.1, 0.2, 0.0, 0.1, 0.2, -0.1],
+      [-0.5, -0.5, -0.3, -0.2, -0.2, 0.2, 0.9, 0.9, 0.8, 0.3, -0.1, -0.8, 0.2, 0.1],
+      [0.1, 0.1, 0.0, 0.0, 0.0, 0.1, -0.2, -0.1, 0.2, 0.8, 0.9, 0.2, 0.1, 0.1],
+      [0.2, 0.2, 0.2, 0.2, 0.2, 0.1, -0.7, -0.7, -0.6, 0.1, 0.1, 0.8, 0.1, 0.2]
+    ];
+    const b1 = [0.1, 0.05, 0.02, -0.08, 0.03, 0.12];
+    const hidden1 = w1.map((row, index) => sigmoid(dot(row, input) + b1[index]));
+
+    const w2 = [
+      [0.9, 0.2, 0.1, -0.7, 0.1, 0.4],
+      [0.1, 0.9, 0.2, -0.4, 0.0, 0.3],
+      [0.1, 0.1, 0.9, 0.4, 0.1, 0.2],
+      [-0.5, -0.4, 0.3, 1.1, 0.2, -0.8],
+      [0.1, 0.0, 0.1, -0.1, 0.9, 0.3]
+    ];
+    const b2 = [0.08, 0.05, 0.0, -0.04, 0.02];
+    const hidden2 = w2.map((row, index) => sigmoid(dot(row, hidden1) + b2[index]));
+
+    const w3 = [
+      [1.0, 0.3, 0.1, -0.8, 0.1],
+      [0.1, 1.0, 0.1, -0.5, 0.0],
+      [0.0, 0.1, 1.0, 0.3, 0.1],
+      [-0.4, -0.3, 0.2, 1.1, 0.2],
+      [0.0, 0.0, 0.1, -0.1, 1.0]
+    ];
+    const logits = w3.map(row => dot(row, hidden2));
+    const output = softmax(logits);
+    const labels = ["climate-control", "lighting-control", "network-review", "restricted-risk", "identity-security"];
+    const maxIndex = output.indexOf(Math.max(...output));
+    const risk = Math.round((output[3] * 86) + (input[7] * 12));
+    const permission = Math.round(Math.max(8, 98 - risk * 0.9));
+
+    return {
+      intent: labels[maxIndex],
+      confidence: Math.round(output[maxIndex] * 100),
+      permission,
+      risk: Math.min(100, risk),
+      layers: { input, hidden1, hidden2, output }
+    };
+  }
+
+  function dot(weights, values) {
+    return weights.reduce((sum, weight, index) => sum + weight * values[index], 0);
+  }
+
+  function sigmoid(value) {
+    return 1 / (1 + Math.exp(-value));
+  }
+
+  function softmax(values) {
+    const max = Math.max(...values);
+    const exps = values.map(value => Math.exp(value - max));
+    const total = exps.reduce((sum, value) => sum + value, 0);
+    return exps.map(value => value / total);
+  }
+
+  function neuralSvg() {
+    const layers = [
+      { name: "Input", x: 80, ys: [120, 215, 310] },
+      { name: "Intent", x: 230, ys: [85, 165, 245, 325] },
+      { name: "Identity", x: 390, ys: [120, 215, 310] },
+      { name: "Permission", x: 550, ys: [85, 165, 245, 325] },
+      { name: "Action", x: 710, ys: [150, 280] }
+    ];
+    const hotLayer = neuralTick % layers.length;
+    const connections = layers.slice(0, -1).map((layer, index) => {
+      const next = layers[index + 1];
+      return layer.ys.flatMap((y, yIndex) => next.ys.map((nextY, nextIndex) => {
+        const hot = index === hotLayer || (yIndex + nextIndex + neuralTick) % 5 === 0;
+        return `<line class="synapse ${hot ? "hot" : ""}" x1="${layer.x}" y1="${y}" x2="${next.x}" y2="${nextY}" />`;
+      })).join("");
+    }).join("");
+    const nodes = layers.map((layer, layerIndex) => `
+      <text class="layer-label" x="${layer.x}" y="40" text-anchor="middle">${layer.name}</text>
+      ${layer.ys.map((y, nodeIndex) => {
+        const hot = layerIndex === hotLayer || (nodeIndex + neuralTick) % 4 === 0;
+        return `<circle class="neuron ${hot ? "hot" : ""}" cx="${layer.x}" cy="${y}" r="${layerIndex === 4 ? 22 : 18}" />`;
+      }).join("")}
+    `).join("");
+    return `<svg class="neural-svg" viewBox="0 0 790 430" role="img" aria-label="Visible neural network decision flow">${connections}${nodes}</svg>`;
+  }
+
+  function neuralEvents() {
+    return [
+      { code: "01", title: "Intent parsed", meta: escapeHtml(neuralLastCommand), state: "active" },
+      { code: "02", title: "Owner identity verified", meta: `${store.faces.length} Face ID profile layer available`, state: "passed" },
+      { code: "03", title: "Permission boundary checked", meta: "Command limited to owned and enrolled systems", state: "passed" },
+      { code: "04", title: "Action planner prepared", meta: "Device command waits for explicit authorization", state: "ready" },
+      { code: "05", title: "Audit record linked", meta: "Decision path remains visible in the interface", state: "logged" }
+    ];
+  }
+
+  function passwordPanel() {
+    return `
+      <div class="panel">
+        <div class="panel-head"><div><h3>Change Password</h3><span>Default password is guardian until changed</span></div></div>
+        <div class="panel-body">
+          <div class="split">
+            <input type="password" id="oldPassword" placeholder="Current password" />
+            <input type="password" id="newPassword" placeholder="New password" />
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;">
+            <button class="primary" id="savePassword">Save Password</button>
+            <button class="secondary" id="lockNow">Lock Interface</button>
+          </div>
+          <p class="hint" id="passwordHint"></p>
+        </div>
+      </div>
+    `;
+  }
+
+  function labPanel() {
+    return `
+      <div class="panel">
+        <div class="panel-head"><div><h3>Defensive Modules</h3><span>Built for your own lab and devices</span></div></div>
+        <div class="panel-body">
+          <div class="lab-matrix">
+            <div class="lab-cell"><strong>Inventory</strong><span>List explicitly enrolled assets only.</span></div>
+            <div class="lab-cell"><strong>Patch Check</strong><span>Track updates and weak settings.</span></div>
+            <div class="lab-cell"><strong>AC Control</strong><span>Send approved commands through smart-home APIs.</span></div>
+            <div class="lab-cell"><strong>Alerting</strong><span>Notify you before any sensitive action.</span></div>
+            <div class="lab-cell"><strong>Reports</strong><span>Summarize risks with timestamps.</span></div>
+            <div class="lab-cell"><strong>Stealth</strong><span style="color: var(--red);">Unavailable. Actions are logged.</span></div>
+          </div>
+          <div class="chips" style="margin-top: 16px;">
+            <button class="chip" id="labLog">Run safe lab check</button>
+            <button class="chip" id="exportPlan">Generate build plan</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function auditMarkup() {
+    const items = store.audit.length ? store.audit : [{ message: "Interface initialized in consent-first mode.", time: new Date().toLocaleString() }];
+    return items.map(item => `
+      <div class="audit">
+        <div class="device-icon">LOG</div>
+        <div><strong>${escapeHtml(item.message)}</strong><span>${item.time}</span></div>
+        <span class="chip">visible</span>
+      </div>
+    `).join("");
+  }
+
+  function renderAuth() {
+    document.getElementById("app").innerHTML = `
+      <div class="auth-screen">
+        <div class="auth-card">
+          <div class="scanner">
+            <div class="scan-frame">
+              <div class="scan-line"></div>
+              <div class="core-text">
+                <strong>FACE ID</strong>
+                <small>${store.faces.length ? `${store.faces.length} profile layer active` : "No profile enrolled yet"}</small>
+              </div>
+            </div>
+          </div>
+          <div class="auth-side">
+            <div class="brand" style="padding: 0 0 16px;">
+              <div class="brand-mark">GA</div>
+              <div><h1>TAL Nexus</h1><p>Owner-only access</p></div>
+            </div>
+            <p>Unlock the local control interface. This prototype uses a password plus a simulated Face ID layer for interface design.</p>
+            <input id="loginPassword" type="password" placeholder="Password" />
+            <button class="primary" id="unlock">Unlock</button>
+            <p class="hint" id="loginHint">Default password: guardian</p>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById("unlock").addEventListener("click", () => {
+      const entered = document.getElementById("loginPassword").value;
+      if (entered === store.password) {
+        authed = true;
+        logAudit("Owner unlocked the interface.");
+        app();
+      } else {
+        document.getElementById("loginHint").textContent = "Password did not match.";
+      }
+    });
+  }
+
+  function wireApp() {
+    document.querySelectorAll("[data-nav]").forEach(button => {
+      button.addEventListener("click", () => {
+        active = button.dataset.nav;
+        app();
+      });
+    });
+
+    document.querySelectorAll("[data-device]").forEach(button => {
+      button.addEventListener("click", () => {
+        const device = devices.find(item => item.id === button.dataset.device);
+        device.on = !device.on;
+        const saved = {};
+        devices.forEach(d => { saved[d.id] = d.on; });
+        store.devices = { state: saved };
+        logAudit(`${device.name} permission toggled ${device.on ? "on" : "off"}.`);
+        app();
+      });
+    });
+
+    const run = document.getElementById("runCommand");
+    if (run) {
+      run.addEventListener("click", () => {
+        const input = document.getElementById("commandInput");
+        const command = input.value.trim() || "Reviewed authorized systems";
+        neuralLastCommand = command;
+        neuralTick += 1;
+        logAudit(`Authorized command queued: ${command}`);
+        input.value = "";
+        app();
+      });
+    }
+
+    const addFace = document.getElementById("addFace");
+    if (addFace) {
+      addFace.addEventListener("click", () => {
+        const name = document.getElementById("faceName").value.trim();
+        if (!name) return;
+        store.faces = [...store.faces, { id: crypto.randomUUID(), name, added: new Date().toLocaleDateString() }];
+        logAudit(`Face ID enrolled: ${name}`);
+        app();
+      });
+    }
+
+    document.querySelectorAll("[data-delete-face]").forEach(button => {
+      button.addEventListener("click", () => {
+        const face = store.faces.find(item => item.id === button.dataset.deleteFace);
+        store.faces = store.faces.filter(item => item.id !== button.dataset.deleteFace);
+        logAudit(`Face ID deleted: ${face ? face.name : "unknown profile"}`);
+        app();
+      });
+    });
+
+    const savePassword = document.getElementById("savePassword");
+    if (savePassword) {
+      savePassword.addEventListener("click", () => {
+        const oldPassword = document.getElementById("oldPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+        const hint = document.getElementById("passwordHint");
+        if (oldPassword !== store.password) {
+          hint.textContent = "Current password is incorrect.";
+          return;
+        }
+        if (newPassword.length < 8) {
+          hint.textContent = "Use at least 8 characters.";
+          return;
+        }
+        store.password = newPassword;
+        logAudit("Password changed.");
+        hint.textContent = "Password updated.";
+      });
+    }
+
+    const lockNow = document.getElementById("lockNow");
+    if (lockNow) {
+      lockNow.addEventListener("click", () => {
+        authed = false;
+        logAudit("Interface locked.");
+        app();
+      });
+    }
+
+    const labLog = document.getElementById("labLog");
+    if (labLog) {
+      labLog.addEventListener("click", () => {
+        logAudit("Safe lab check completed on enrolled assets.");
+        app();
+      });
+    }
+
+    const exportPlan = document.getElementById("exportPlan");
+    if (exportPlan) {
+      exportPlan.addEventListener("click", () => {
+        logAudit("Build plan generated: smart-home APIs, WebAuthn, allowlisted devices, audit logs.");
+        app();
+      });
+    }
+
+    const stepNeural = document.getElementById("stepNeural");
+    if (stepNeural) {
+      stepNeural.addEventListener("click", () => {
+        neuralTick += 1;
+        logAudit("Neural core processed a visible decision signal.");
+        app();
+      });
+    }
+  }
+
+  function escapeHtml(value) {
+    return value.replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char]));
+  }
+
+  app();
+</script>
+</body>
+</html>

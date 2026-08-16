@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TAL Nexus — Open</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05070d;
+      --panel: #0e1622;
+      --panel-2: #142031;
+      --line: rgba(120, 200, 255, 0.16);
+      --text: #eaf3ff;
+      --muted: #93a6c2;
+      --cyan: #45d9ff;
+      --violet: #b58cff;
+      --green: #5ef0b0;
+      --amber: #ffd36d;
+      --red: #ff7380;
+      --r: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 12% -5%, rgba(69,217,255,0.16), transparent 60%),
+        radial-gradient(800px 500px at 92% 8%, rgba(181,140,255,0.14), transparent 60%),
+        linear-gradient(140deg, #05070d 0%, #0b1320 50%, #05070d 100%);
+      color: var(--text);
+      font-family: "SF Pro Display", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 16px 22px; border-bottom: 1px solid var(--line);
+      background: rgba(6,9,16,0.7); backdrop-filter: blur(18px);
+      position: sticky; top: 0; z-index: 5;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .mark {
+      width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px;
+      border: 1px solid rgba(69,217,255,0.5);
+      background: linear-gradient(135deg, rgba(69,217,255,0.25), rgba(181,140,255,0.16));
+      font-weight: 900; letter-spacing: 0.5px;
+      box-shadow: 0 0 26px rgba(69,217,255,0.25);
+    }
+    h1,h2,p { margin: 0; }
+    h1 { font-size: 19px; }
+    .made { color: var(--green); font-weight: 800; font-size: 12px; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .pill {
+      min-height: 42px; border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04); color: var(--text); padding: 0 14px;
+      transition: all .18s ease;
+    }
+    .pill:hover { border-color: rgba(69,217,255,0.5); transform: translateY(-1px); }
+    .pill.on { background: linear-gradient(135deg, var(--cyan), var(--green)); color: #04121a; border: 0; font-weight: 800; }
+    .primary {
+      min-height: 44px; border: 0; border-radius: 12px; padding: 0 18px; font-weight: 800;
+      background: linear-gradient(135deg, var(--cyan), var(--green)); color: #04121a;
+      transition: all .18s ease;
+    }
+    .primary:hover { box-shadow: 0 10px 26px rgba(69,217,255,0.35); transform: translateY(-1px); }
+
+    .shell {
+      width: min(1280px, 100%); margin: 0 auto; padding: 22px;
+      display: grid; grid-template-columns: 380px minmax(0,1fr);
+      gap: 18px; min-height: 0;
+    }
+
+    .side { display: grid; grid-template-rows: auto 1fr; gap: 16px; min-height: 0; }
+
+    .net-panel, .chat-panel, .devices-panel {
+      border: 1px solid var(--line); border-radius: var(--r);
+      background: rgba(14,22,34,0.82); box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 14px 16px; border-bottom: 1px solid var(--line);
+    }
+    .panel-head h2 { font-size: 15px; }
+    .panel-head span { color: var(--muted); font-size: 12px; }
+
+    .net-stage { position: relative; padding: 8px; }
+    #net { width: 100%; height: 360px; display: block; }
+    .net-readout {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 14px;
+    }
+    .stat {
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+      background: rgba(255,255,255,0.03);
+    }
+    .stat b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .stat strong { font-size: 15px; }
+    .bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); margin-top: 8px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); border-radius: 99px; width: 0%; transition: width .4s ease; }
+
+    .devices-panel .body { padding: 12px 14px 16px; display: grid; gap: 10px; }
+    .device {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+      background: rgba(255,255,255,0.03); transition: all .18s ease;
+    }
+    .device:hover { border-color: rgba(69,217,255,0.45); transform: translateY(-1px); }
+    .device .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+      background: rgba(69,217,255,0.12); border: 1px solid rgba(69,217,255,0.35); font-weight: 800; font-size: 12px; }
+    .device strong { font-size: 14px; }
+    .device span { color: var(--muted); font-size: 12px; }
+    .toggle {
+      position: relative; width: 52px; height: 28px; border-radius: 99px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.08); padding: 0; transition: all .2s ease;
+    }
+    .toggle::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background: var(--muted); transition: all .2s ease; }
+    .toggle.on { border-color: rgba(94,240,176,0.6); background: rgba(94,240,176,0.16); }
+    .toggle.on::after { left: 27px; background: var(--green); }
+
+    .chat-panel { display: grid; grid-template-rows: 1fr auto; min-height: 0; }
+    .messages { height: calc(100vh - 280px); min-height: 420px; overflow: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 84%; padding: 13px 15px; border: 1px solid var(--line); border-radius: 16px; line-height: 1.5; white-space: pre-wrap; background: rgba(255,255,255,0.04); }
+    .msg.user { align-self: flex-end; background: linear-gradient(135deg, rgba(69,217,255,0.18), rgba(94,240,176,0.12)); border-color: rgba(69,217,255,0.35); }
+    .msg .who { display:block; font-size: 11px; color: var(--muted); margin-bottom: 4px; letter-spacing: .4px; text-transform: uppercase; }
+    .composer { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; padding: 14px; border-top: 1px solid var(--line); background: rgba(0,0,0,0.2); }
+    textarea, input {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.05);
+      color: var(--text); outline: none; padding: 12px 14px; min-height: 48px; resize: none;
+    }
+    textarea:focus, input:focus { border-color: rgba(69,217,255,0.7); }
+    .mic.on { background: linear-gradient(135deg, var(--red), var(--amber)); color: #1a0a00; border: 0; }
+    .hint { display: none; }
+    .hint:not(:empty) { display: block; margin-top: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(69,217,255,0.3); background: rgba(69,217,255,0.08); color: var(--cyan); font-size: 13px; }
+
+    dialog { width: min(520px, calc(100% - 28px)); border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--text); padding: 0; }
+    dialog::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); }
+    .settings { padding: 20px; display: grid; gap: 12px; }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); display: inline-block; margin-right: 6px; }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .net-stage #net { height: 280px; }
+      .messages { height: 52vh; }
+    }
+    /* ===== Clean · rounded · feel-good polish ===== */
+    :root {
+      --r-xs: 8px;
+      --r-sm: 12px;
+      --r-md: 16px;
+      --r-lg: 22px;
+      --r-xl: 30px;
+    }
+
+    .net-panel, .chat-panel, .devices-panel, .panel-head, .device, .stat,
+    .msg, .mark, .settings, dialog, .composer, .messages, .net-stage {
+      border-radius: var(--r-lg);
+    }
+
+    input, textarea, .pill, .primary, .toggle, .ic {
+      border-radius: var(--r-sm);
+    }
+
+    .toggle { border-radius: 99px; }
+    .live-dot { border-radius: 50%; }
+
+    .net-panel, .chat-panel, .devices-panel {
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32);
+    }
+
+    .net-panel, .chat-panel, .devices-panel, .panel-head, .device, .stat,
+    .msg, .mark, .settings, dialog, .composer, .messages, .net-stage,
+    input, textarea, .pill, .primary, .toggle, .ic {
+      transition: background-color .2s ease, border-color .2s ease,
+                  box-shadow .2s ease, color .2s ease, transform .15s ease, filter .2s ease;
+    }
+
+    .device:hover, .stat:hover, .msg:hover {
+      border-color: rgba(69, 217, 255, 0.42);
+      transform: translateY(-1px);
+    }
+
+    input:hover, textarea:hover { border-color: rgba(69, 217, 255, 0.38); }
+    input:focus, textarea:focus { border-color: rgba(69, 217, 255, 0.7); }
+    ::selection { background: rgba(69, 217, 255, 0.28); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="mark">TN</div>
+        <div>
+          <h1>TAL Nexus</h1>
+          <p class="made">Recom Sys Ltd · Founded by Aryan G.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="voiceToggle" class="pill on">🎤 Voice: On</button>
+        <button id="neuralToggle" class="pill on">Neural: On</button>
+        <button id="settingsOpen" class="pill">Settings</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <aside class="side">
+        <section class="net-panel" id="netPanel">
+          <div class="panel-head">
+            <div><h2>Neural Core</h2><span>Live feed-forward network</span></div>
+            <span><span class="live-dot"></span>active</span>
+          </div>
+          <div class="net-stage"><canvas id="net"></canvas></div>
+          <div class="net-readout">
+            <div class="stat"><b>Intent</b><strong id="intentName">—</strong>
+              <div class="bar"><i id="intentBar"></i></div></div>
+            <div class="stat"><b>Confidence</b><strong id="confVal">0%</strong>
+              <div class="bar"><i id="confBar"></i></div></div>
+          </div>
+        </section>
+
+        <section class="devices-panel">
+          <div class="panel-head"><div><h2>Devices</h2><span>Operable by voice</span></div></div>
+          <div class="body" id="deviceList"></div>
+        </section>
+      </aside>
+
+      <section class="chat-panel">
+        <div class="messages" id="messages"></div>
+        <div class="composer">
+          <button id="mic" class="pill">🎤</button>
+          <textarea id="prompt" rows="1" placeholder="Type, or tap 🎤 and speak… (try “turn on the lights”)"></textarea>
+          <button id="send" class="primary">Send</button>
+          <button id="stopVoice" class="pill">Stop</button>
+        </div>
+        <div class="hint" id="hint"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="settings">
+    <div class="settings">
+      <h2>Settings</h2>
+      <p class="hint" style="color:var(--muted)">Optional backend (e.g. http://127.0.0.1:8787/chat). Leave empty for built-in local brain.</p>
+      <input id="endpoint" placeholder="Optional AI backend endpoint">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="saveSettings" class="primary">Save</button>
+        <button id="settingsClose" class="pill">Close</button>
+      </div>
+      <p id="settingsHint" class="hint"></p>
+    </div>
+  </dialog>
+
+  <script>
+  /* ============================================================
+     TAL NEXUS — open assistant
+     - Real, learning feed-forward neural network (JS)
+     - Animated canvas visualization
+     - Voice input (Web Speech) + voice output (TTS)
+     - Voice operation of the app & devices
+     ============================================================ */
+
+  // ---------- Neural network ----------
+  const VOCAB = ["ac","air","cool","light","router","security","face","who","hello","status","lock","scan"];
+  const CLASSES = ["device","security","identity","greeting","status","other"];
+  const H1 = 8, H2 = 6;
+
+  function lcg(seed){ let s = seed >>> 0; return () => { s = (s*1664525 + 1013904223) >>> 0; return s/4294967296; }; }
+  function mat(rows, cols, r){ const m=[]; for(let i=0;i<rows;i++){ const r0=[]; for(let j=0;j<cols;j++) r0.push((r()*2-1)*0.9); m.push(r0);} return m; }
+  function vec(n,r){ const v=[]; for(let i=0;i<n;i++) v.push((r()*2-1)*0.9); return v; }
+  function sigmoid(x){ return 1/(1+Math.exp(-x)); }
+  function softmax(a){ const m=Math.max.apply(null,a); const e=a.map(x=>Math.exp(x-m)); const s=e.reduce((p,c)=>p+c,0); return e.map(x=>x/s); }
+  function matVec(M,v){ return M.map(r=>r.reduce((s,w,j)=>s+w*v[j],0)); }
+  function addv(a,b){ return a.map((x,i)=>x+b[i]); }
+
+  const rnd = lcg(20260815);
+  const nn = {
+    W1: mat(H1, VOCAB.length, rnd), b1: vec(H1, rnd),
+    W2: mat(H2, H1, rnd),        b2: vec(H2, rnd),
+    W3: mat(CLASSES.length, H2, rnd), b3: vec(CLASSES.length, rnd)
+  };
+
+  function forward(input){
+    const z1 = addv(matVec(nn.W1, input), nn.b1); const h1 = z1.map(sigmoid);
+    const z2 = addv(matVec(nn.W2, h1),  nn.b2); const h2 = z2.map(sigmoid);
+    const z3 = addv(matVec(nn.W3, h2),  nn.b3); const out = softmax(z3);
+    return { h1, h2, out, input };
+  }
+
+  // one step of backprop (cross-entropy / softmax)
+  function trainStep(input, targetIdx, lr){
+    const {h1,h2,out} = forward(input);
+    const dOut = out.slice(); dOut[targetIdx] -= 1;
+    for(let i=0;i<nn.W3.length;i++) for(let j=0;j<nn.W3[i].length;j++) nn.W3[i][j] -= lr*dOut[i]*h2[j];
+    for(let i=0;i<nn.b3.length;i++) nn.b3[i] -= lr*dOut[i];
+    const dH2 = h2.map((h,j)=>{ let g=0; for(let i=0;i<nn.W3.length;i++) g+=nn.W3[i][j]*dOut[i]; return g*h*(1-h); });
+    for(let i=0;i<nn.W2.length;i++) for(let j=0;j<nn.W2[i].length;j++) nn.W2[i][j] -= lr*dH2[i]*h1[j];
+    for(let i=0;i<nn.b2.length;i++) nn.b2[i] -= lr*dH2[i];
+    const dH1 = h1.map((h,j)=>{ let g=0; for(let i=0;i<nn.W2.length;i++) g+=nn.W2[i][j]*dH2[i]; return g*h*(1-h); });
+    for(let i=0;i<nn.W1.length;i++) for(let j=0;j<nn.W1[i].length;j++) nn.W1[i][j] -= lr*dH1[i]*input[j];
+    for(let i=0;i<nn.b1.length;i++) nn.b1[i] -= lr*dH1[i];
+  }
+
+  function vectorize(text){
+    const t = text.toLowerCase();
+    return VOCAB.map(w => t.includes(w) ? 1 : 0);
+  }
+  function labelIntent(text){
+    const t = text.toLowerCase();
+    if (/(ac|air|cool|temp|heat|light|device|router|switch|turn)/.test(t)) return CLASSES.indexOf("device");
+    if (/(security|hack|malware|safe|firewall|scan|breach)/.test(t)) return CLASSES.indexOf("security");
+    if (/(face|who|founder|company|made|founded|owner)/.test(t)) return CLASSES.indexOf("identity");
+    if (/(hello|hi|hey|greet|sup|yo)/.test(t)) return CLASSES.indexOf("greeting");
+    if (/(status|how are|audit|log|report)/.test(t)) return CLASSES.indexOf("status");
+    return CLASSES.indexOf("other");
+  }
+
+  // latest activations for visualization
+  let lastAct = { input: VOCAB.map(()=>0), h1: nn.b1.map(sigmoid), h2: nn.b2.map(sigmoid), out: nn.b3.map(sigmoid) };
+  let fireStart = -9999;
+
+  function runNet(text){
+    const input = vectorize(text);
+    const tIdx = labelIntent(text);
+    for (let s=0;s<12;s++) trainStep(input, tIdx, 0.08);
+    const r = forward(input);
+    lastAct = r;
+    fireStart = performance.now();
+    startNet();
+    const top = r.out.indexOf(Math.max.apply(null, r.out));
+    updateReadout(CLASSES[top], r.out[top]);
+    return { intent: CLASSES[top], confidence: r.out[top] };
+  }
+
+  // ---------- Canvas visualization ----------
+  const canvas = document.getElementById("net");
+  const ctx = canvas.getContext("2d");
+  let DPR = Math.max(1, window.devicePixelRatio || 1);
+  function sizeCanvas(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w*DPR; canvas.height = h*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener("resize", ()=>{ sizeCanvas(); startNet(); });
+
+  const LAYERS = [
+    { name:"Input",  n: VOCAB.length, color:"#45d9ff", key:"input" },
+    { name:"Hidden", n: H1,           color:"#b58cff", key:"h1" },
+    { name:"Hidden", n: H2,           color:"#b58cff", key:"h2" },
+    { name:"Output", n: CLASSES.length, color:"#5ef0b0", key:"out" }
+  ];
+  const LABELS = [VOCAB, VOCAB.map(()=>""), VOCAB.map(()=>""), CLASSES];
+
+  function nodePos(layerIdx, nodeIdx, w, h){
+    const padX = 46, padTop = 46, padBot = 30;
+    const cols = LAYERS.length;
+    const x = padX + (w - padX*2) * (layerIdx/(cols-1));
+    const n = LAYERS[layerIdx].n;
+    const y = padTop + (h - padTop - padBot) * (n===1 ? 0.5 : nodeIdx/(n-1));
+    return { x, y };
+  }
+
+  let netRAF = null, lastFrame = 0;
+  function drawNet(ts){
+    const now = performance.now();
+    if(ts && ts - lastFrame < 33){ netRAF = requestAnimationFrame(drawNet); return; } // cap ~30fps
+    lastFrame = now;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx.clearRect(0,0,w,h);
+    const fire = Math.max(0, 1 - (now - fireStart)/1300);
+    const firing = fire > 0.02;
+    const act = lastAct;
+
+    // edges (no shadow -> cheap, idle is free)
+    for(let L=0; L<LAYERS.length-1; L++){
+      const a = act[LAYERS[L].key], b = act[LAYERS[L+1].key];
+      const W = (L===0?nn.W1:L===1?nn.W2:nn.W3);
+      for(let i=0;i<a.length;i++) for(let j=0;j<b.length;j++){
+        const p1 = nodePos(L,i,w,h), p2 = nodePos(L+1,j,w,h);
+        const wij = W[j][i];
+        let intensity = Math.min(1, Math.abs(wij)*(0.4+0.6*a[i]));
+        intensity = intensity * (0.2 + 0.8*fire + 0.12);
+        const r = Math.round(60+intensity*120), g = Math.round(120+intensity*120), bl = Math.round(180+intensity*75);
+        ctx.strokeStyle = `rgba(${r},${g},${bl},${0.04+intensity*0.5})`;
+        ctx.lineWidth = 0.6 + intensity*2.2;
+        ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+      }
+    }
+
+    // nodes + labels
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for(let L=0; L<LAYERS.length; L++){
+      const layer = LAYERS[L];
+      const vals = act[layer.key];
+      for(let i=0;i<vals.length;i++){
+        const p = nodePos(L,i,w,h);
+        const v = Math.max(0, Math.min(1, vals[i]));
+        if(firing){ ctx.shadowBlur = 6 + v*22 + fire*10; ctx.shadowColor = layer.color; }
+        else ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.arc(p.x,p.y, 7+v*5, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(${hex(layer.color)},${0.25+v*0.7})`;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 1.4; ctx.strokeStyle = layer.color; ctx.stroke();
+        if((L===0 || L===LAYERS.length-1) && (v>0.12 || L===LAYERS.length-1)){
+          ctx.fillStyle = "rgba(234,243,255,0.7)";
+          ctx.font = "10px Inter, sans-serif";
+          const lx = L===0 ? p.x-12 : p.x+12;
+          ctx.textAlign = L===0 ? "right":"left";
+          ctx.fillText(L===0 ? VOCAB[i] : CLASSES[i], lx, p.y);
+        }
+      }
+      ctx.fillStyle = "rgba(147,166,194,0.9)"; ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(layer.name, nodePos(L,0,w,h).x, 20);
+    }
+    if(fire > 0.01){ netRAF = requestAnimationFrame(drawNet); }
+    else { netRAF = null; }
+  }
+  function startNet(){ if(!netRAF) netRAF = requestAnimationFrame(drawNet); }
+  function hex(c){ const n=parseInt(c.slice(1),16); return `${(n>>16)&255},${(n>>8)&255},${n&255}`; }
+
+  function updateReadout(intent, conf){
+    document.getElementById("intentName").textContent = intent;
+    document.getElementById("confVal").textContent = Math.round(conf*100)+"%";
+    document.getElementById("intentBar").style.width = "100%";
+    document.getElementById("confBar").style.width = Math.round(conf*100)+"%";
+  }
+
+  // ---------- Chat ----------
+  const state = {
+    endpoint: localStorage.getItem("tal.open.endpoint") || "http://127.0.0.1:8787/chat",
+    voice: localStorage.getItem("tal.open.voice") !== "off",
+    neural: localStorage.getItem("tal.open.neural") !== "off",
+    rate: 1, recognizing: false
+  };
+  const messages = document.getElementById("messages");
+  const prompt = document.getElementById("prompt");
+  const hint = document.getElementById("hint");
+
+  function addMessage(role, text){
+    const el = document.createElement("div");
+    el.className = "msg " + role;
+    el.innerHTML = `<span class="who">${role==="user"?"You":"TAL Nexus"}</span>`;
+    const body = document.createElement("div"); body.textContent = text;
+    el.appendChild(body);
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+    return body;
+  }
+  function speak(text){
+    if(!state.voice || !("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = state.rate; u.pitch = 1;
+    speechSynthesis.speak(u);
+  }
+  function streamReply(fullText){
+    const body = addMessage("ai", "");
+    const total = Math.min(450, Math.max(120, fullText.length*4));
+    const per = Math.max(3, Math.ceil(fullText.length / (total/16)));
+    let i = 0;
+    const step = () => {
+      i = Math.min(fullText.length, i + per);
+      body.textContent = fullText.slice(0, i);
+      messages.scrollTop = messages.scrollHeight;
+      if(i < fullText.length) setTimeout(step, 16);
+      else body.textContent = fullText;
+    };
+    step();
+    speak(fullText);
+  }
+
+  async function getAnswer(text){
+    if(state.endpoint){
+      try{
+        const res = await fetch(state.endpoint, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({message:text}) });
+        const data = await res.json();
+        return data.answer || data.text || "(no answer)";
+      }catch(e){ /* fall through to local */ }
+    }
+    return localAnswer(text);
+  }
+  function localAnswer(text){
+    const t = text.toLowerCase();
+    if(/stealth|undetected|bypass|malware|hack wifi|exploit/.test(t))
+      return "I can help with ethical defensive security, password safety, and securing systems you own. I won't assist with stealth, malware, or unauthorized access.";
+    if(/who|founder|company|made|owner/.test(t))
+      return "TAL Nexus was made by Recom Sys Ltd and founded by Aryan G.";
+    if(/hello|hi|hey|sup/.test(t))
+      return "Hey, I'm TAL Nexus. Ask me anything, or use your voice to control devices and the interface.";
+    if(/status|how are you/.test(t))
+      return "Neural core is active and learning from every message. Devices are ready for voice commands.";
+    if(/neural|network|brain/.test(t))
+      return "My neural core is a small feed-forward network that classifies your intent live on the canvas — watch it fire when you send a message.";
+    return "I'm TAL Nexus, made by Recom Sys Ltd and founded by Aryan G. In local mode I answer directly; connect a backend in Settings for model-backed replies.";
+  }
+
+  async function ask(text){
+    text = (text||"").trim();
+    if(!text) return;
+    addMessage("user", text);
+    prompt.value = "";
+    runNet(text);
+    const answer = await getAnswer(text);
+    streamReply(answer);
+  }
+
+  // ---------- Devices (voice-operable) ----------
+  const devices = [
+    { id:"ac", name:"Bedroom AC", icon:"AC", on:true,  kw:["ac","air","bedroom","conditioner"] },
+    { id:"lights", name:"Studio Lights", icon:"LT", on:false, kw:["light","lights","lamp"] },
+    { id:"router", name:"Home Router", icon:"RT", on:true, kw:["router","wifi","network"] },
+    { id:"lab", name:"Security Lab VM", icon:"VM", on:false, kw:["lab","vm","virtual"] }
+  ];
+  const deviceList = document.getElementById("deviceList");
+  function renderDevices(){
+    deviceList.innerHTML = "";
+    devices.forEach(d=>{
+      const row = document.createElement("div"); row.className="device";
+      row.innerHTML = `<div class="ic">${d.icon}</div><div><strong>${d.name}</strong><span>${d.on?"On":"Off"}</span></div>`;
+      const tg = document.createElement("button"); tg.className="toggle"+(d.on?" on":""); tg.setAttribute("aria-label",d.name);
+      tg.onclick = ()=> setDevice(d.id, !d.on);
+      row.appendChild(tg); deviceList.appendChild(row);
+    });
+  }
+  function setDevice(id, on){
+    const d = devices.find(x=>x.id===id); if(!d) return;
+    d.on = on; renderDevices();
+    const msg = `${d.name} turned ${on?"on":"off"}.`;
+    hint.textContent = msg; setTimeout(()=>{ if(hint.textContent===msg) hint.textContent=""; }, 2500);
+    speak(msg);
+  }
+  function operateByVoice(text){
+    const t = text.toLowerCase();
+    for(const d of devices){
+      if(d.kw.some(k=>t.includes(k))){
+        const turnOn = /(on|enable|start|open|activate)/.test(t) && !/(off|disable|stop|close|deactivate)/.test(t);
+        const turnOff = /(off|disable|stop|close|deactivate)/.test(t);
+        if(turnOn) { setDevice(d.id, true); return true; }
+        if(turnOff){ setDevice(d.id, false); return true; }
+        setDevice(d.id, !d.on); return true; // "toggle lights"
+      }
+    }
+    return false;
+  }
+
+  // ---------- Voice operation commands ----------
+  function handleVoiceCommand(text){
+    const t = text.toLowerCase().trim();
+    if(/clear|reset chat|new chat/.test(t)){ messages.innerHTML=""; addMessage("ai","Chat cleared."); speak("Chat cleared."); return true; }
+    if(/stop talking|be quiet|shut up|silence/.test(t)){ if("speechSynthesis" in window) speechSynthesis.cancel(); hint.textContent="Voice output stopped."; return true; }
+    if(/speak slower/.test(t)){ state.rate = Math.max(0.5, state.rate-0.15); hint.textContent=`Speech rate ${state.rate.toFixed(2)}x`; speak(`Speaking slower, at ${state.rate.toFixed(2)} times speed.`); return true; }
+    if(/speak faster/.test(t)){ state.rate = Math.min(2, state.rate+0.15); hint.textContent=`Speech rate ${state.rate.toFixed(2)}x`; speak(`Speaking faster, at ${state.rate.toFixed(2)} times speed.`); return true; }
+    if(/show neural|hide neural|toggle neural/.test(t)){ toggleNeural(); return true; }
+    if(/what'?s your status|status report|your status/.test(t)){ speak("Neural core active. "+devices.filter(d=>d.on).length+" of "+devices.length+" devices on."); return true; }
+    if(operateByVoice(text)) return true;
+    return false;
+  }
+
+  // ---------- Web Speech ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = SR ? new SR() : null;
+  if(recognition){
+    recognition.continuous = false; recognition.interimResults = false; recognition.lang = "en-US";
+    recognition.onresult = (e)=>{
+      const transcript = e.results[0][0].transcript.trim();
+      if(handleVoiceCommand(transcript)){
+        hint.textContent = `🎙 “${transcript}” → command executed`;
+      } else {
+        prompt.value = transcript; ask(transcript);
+      }
+    };
+    recognition.onend = ()=>{ state.recognizing=false; document.getElementById("mic").classList.remove("on"); document.getElementById("mic").textContent="🎤"; };
+    recognition.onerror = ()=>{ state.recognizing=false; document.getElementById("mic").classList.remove("on"); document.getElementById("mic").textContent="🎤"; };
+  }
+
+  document.getElementById("mic").addEventListener("click", ()=>{
+    if(!recognition){ hint.textContent="Speech recognition not available in this browser."; return; }
+    if(state.recognizing){ recognition.stop(); return; }
+    state.recognizing = true;
+    const b = document.getElementById("mic"); b.classList.add("on"); b.textContent="●";
+    hint.textContent = "🎙 Listening… say a message or a command (e.g. “turn on the lights”).";
+    try{ recognition.start(); }catch(_){}
+  });
+
+  document.getElementById("send").addEventListener("click", ()=> ask(prompt.value));
+  prompt.addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); ask(prompt.value); } });
+  document.getElementById("stopVoice").addEventListener("click", ()=>{ if("speechSynthesis" in window) speechSynthesis.cancel(); });
+
+  // ---------- Toggles / settings ----------
+  const voiceToggle = document.getElementById("voiceToggle");
+  voiceToggle.addEventListener("click", ()=>{
+    state.voice = !state.voice; localStorage.setItem("tal.open.voice", state.voice?"on":"off");
+    voiceToggle.classList.toggle("on", state.voice);
+    voiceToggle.textContent = `🎤 Voice: ${state.voice?"On":"Off"}`;
+  });
+  function toggleNeural(){
+    state.neural = !state.neural; localStorage.setItem("tal.open.neural", state.neural?"on":"off");
+    document.getElementById("neuralToggle").classList.toggle("on", state.neural);
+    document.getElementById("netPanel").style.display = state.neural ? "" : "none";
+  }
+  document.getElementById("neuralToggle").addEventListener("click", toggleNeural);
+
+  document.getElementById("settingsOpen").addEventListener("click", ()=>{
+    document.getElementById("endpoint").value = state.endpoint;
+    document.getElementById("settings").showModal();
+  });
+  document.getElementById("settingsClose").addEventListener("click", ()=> document.getElementById("settings").close());
+  document.getElementById("saveSettings").addEventListener("click", ()=>{
+    state.endpoint = document.getElementById("endpoint").value.trim();
+    localStorage.setItem("tal.open.endpoint", state.endpoint);
+    document.getElementById("settingsHint").textContent = "Saved.";
+  });
+
+  // ---------- Boot ----------
+  sizeCanvas();
+  renderDevices();
+  if(!state.neural) document.getElementById("netPanel").style.display = "none";
+  startNet();
+  addMessage("ai", "TAL Nexus ready. Tap 🎤 and try “turn on the lights”, or just type.");
+  </script>
+</body>
+</html>
